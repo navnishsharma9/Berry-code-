@@ -1,10 +1,13 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/useAuthStore';
 import { useCartStore } from '../store/useCartStore';
 import { useProductStore } from '../store/useProductStore';
 
 export function Navbar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
   const searchQuery = useProductStore((state) => state.searchQuery);
   const setSearchQuery = useProductStore((state) => state.setSearchQuery);
   const totalItems = useCartStore((state) =>
@@ -66,7 +69,7 @@ export function Navbar() {
           </div>
         </div>
 
-        <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-5">
+        <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-4">
           <NavLink
             to="/"
             end
@@ -80,6 +83,51 @@ export function Navbar() {
           >
             Collection
           </NavLink>
+
+          {user ? (
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="hidden items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 sm:inline-flex">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-stone-900 text-[10px] font-semibold uppercase text-white">
+                  {user.firstName?.[0] ?? user.username[0]}
+                </span>
+                {user.firstName || user.username}
+              </span>
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded-full px-2.5 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 sm:text-sm"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1 sm:gap-2">
+              <NavLink
+                to="/login"
+                className={({ isActive }) =>
+                  `relative px-2 py-1.5 text-sm font-medium transition-colors rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 ${
+                    isActive
+                      ? 'text-stone-950 after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-stone-900'
+                      : 'text-stone-600 hover:text-stone-900'
+                  }`
+                }
+              >
+                Login
+              </NavLink>
+              <NavLink
+                to="/register"
+                className={({ isActive }) =>
+                  `hidden sm:inline-flex relative px-2 py-1.5 text-sm font-medium transition-colors rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 ${
+                    isActive
+                      ? 'text-stone-950 after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-stone-900'
+                      : 'text-stone-600 hover:text-stone-900'
+                  }`
+                }
+              >
+                Register
+              </NavLink>
+            </div>
+          )}
 
           <NavLink
             to="/cart"

@@ -6,11 +6,14 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom';
+import { AuthModal } from './components/AuthModal';
 import { Navbar } from './components/Navbar';
 import { Toast } from './components/Toast';
 import { CartPage } from './pages/CartPage';
 import { HomePage } from './pages/HomePage';
+import { LoginPage } from './pages/LoginPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { useProductStore } from './store/useProductStore';
 
 function ScrollToTop() {
@@ -40,6 +43,8 @@ function StorefrontShell() {
           <Route path="/" element={<HomePage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
@@ -49,10 +54,11 @@ function StorefrontShell() {
           <p className="font-serif-display text-lg text-stone-900">
             Kanso Atelier Store
           </p>
-          <p>Powered by FakeShopApi • Curated everyday essentials</p>
+          <p>Powered by DummyJSON • Curated everyday essentials</p>
         </div>
       </footer>
 
+      <AuthModal />
       <Toast />
     </div>
   );

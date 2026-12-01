@@ -67,6 +67,4 @@ export default class ApiClient {
   }
 }
 
-export const apiClient = new ApiClient(
-  'http://fake-shop-api.ap-south-1.elasticbeanstalk.com/app/v1/'
-);
+export const apiClient = new ApiClient('https://dummyjson.com/');

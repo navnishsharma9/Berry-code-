@@ -100,8 +100,7 @@ export function HomePage() {
           className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50/80 px-4 py-3 text-xs text-red-900 sm:text-sm"
         >
           <span>
-            Unable to load products from FakeShopAPI ({apiError}). Both
-            configured FakeShopAPI hosts may be offline.
+            Unable to load products from DummyJSON ({apiError}).
           </span>
           <button
             type="button"

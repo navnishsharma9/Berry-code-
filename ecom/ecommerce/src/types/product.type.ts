@@ -33,6 +33,7 @@ export interface RawApiProduct {
   brand?: string;
   stock?: number;
   rating?: number | { rate?: number; count?: number };
+  reviews?: Array<{ rating?: number; comment?: string }>;
   reviewsCount?: number;
 }
 

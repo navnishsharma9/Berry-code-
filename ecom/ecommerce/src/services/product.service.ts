@@ -1,14 +1,10 @@
-import axios from 'axios';
 import { productApi } from '../api/product.api';
-import { API_ENDPOINTS } from '../api/endpoints';
 import type {
   Product,
   ProductDetailFetchResult,
   ProductsFetchResult,
   RawApiProduct,
 } from '../types/product.type';
-
-const RENDER_FALLBACK_BASE_URL = 'https://fakeshopapi-l2ng.onrender.com/app/v1/';
 
 function parseNumber(value: number | string | undefined): number | undefined {
   if (typeof value === 'number' && !Number.isNaN(value)) return value;
@@ -55,15 +51,19 @@ function normalizeProduct(raw: RawApiProduct, index: number): Product {
         ? [primaryImage]
         : [];
 
+  const reviewCount = Array.isArray(raw.reviews)
+    ? raw.reviews.length
+    : Number(raw.reviewsCount ?? 0);
+
   const rating =
     typeof raw.rating === 'object' && raw.rating !== null
       ? {
           rate: Number(raw.rating.rate ?? 4.5),
-          count: Number(raw.rating.count ?? raw.reviewsCount ?? 0),
+          count: Number(raw.rating.count ?? reviewCount),
         }
       : {
           rate: typeof raw.rating === 'number' ? raw.rating : 4.5,
-          count: Number(raw.reviewsCount ?? 0),
+          count: reviewCount,
         };
 
   return {
@@ -108,29 +108,16 @@ export const productService = {
       const response = await productApi.getAll(signal);
       const list = extractProductList(response.data);
       return { products: list.map(normalizeProduct) };
-    } catch (primaryError: unknown) {
+    } catch (error: unknown) {
       if (signal?.aborted) {
         return { products: [], error: 'Request aborted' };
       }
-      try {
-        const fallbackRes = await axios.get(
-          `${RENDER_FALLBACK_BASE_URL}${API_ENDPOINTS.PRODUCTS}`,
-          { signal, timeout: 10000 }
-        );
-        const list = extractProductList(fallbackRes.data);
-        return { products: list.map(normalizeProduct) };
-      } catch (secondaryError: unknown) {
-        const message =
-          secondaryError instanceof Error
-            ? secondaryError.message
-            : primaryError instanceof Error
-              ? primaryError.message
-              : 'Unable to reach FakeShopAPI';
-        return {
-          products: [],
-          error: message,
-        };
-      }
+      const message =
+        error instanceof Error ? error.message : 'Unable to reach FakeShopAPI';
+      return {
+        products: [],
+        error: message,
+      };
     }
   },
 
@@ -142,29 +129,16 @@ export const productService = {
       const response = await productApi.getById(id, signal);
       const raw = extractSingleProduct(response.data);
       return { product: raw ? normalizeProduct(raw, 0) : null };
-    } catch (primaryError: unknown) {
+    } catch (error: unknown) {
       if (signal?.aborted) {
         return { product: null, error: 'Request aborted' };
       }
-      try {
-        const fallbackRes = await axios.get(
-          `${RENDER_FALLBACK_BASE_URL}${API_ENDPOINTS.PRODUCT_BY_ID(id)}`,
-          { signal, timeout: 10000 }
-        );
-        const raw = extractSingleProduct(fallbackRes.data);
-        return { product: raw ? normalizeProduct(raw, 0) : null };
-      } catch (secondaryError: unknown) {
-        const message =
-          secondaryError instanceof Error
-            ? secondaryError.message
-            : primaryError instanceof Error
-              ? primaryError.message
-              : 'Unable to reach FakeShopAPI';
-        return {
-          product: null,
-          error: message,
-        };
-      }
+      const message =
+        error instanceof Error ? error.message : 'Unable to reach FakeShopAPI';
+      return {
+        product: null,
+        error: message,
+      };
     }
   },
 };

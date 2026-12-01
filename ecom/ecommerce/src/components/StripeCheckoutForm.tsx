@@ -6,6 +6,7 @@ import {
   useStripe,
 } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
+import { useAuthStore } from '../store/useAuthStore';
 import { useCartStore } from '../store/useCartStore';
 import { formatCurrency } from '../utils/format';
 
@@ -42,15 +43,24 @@ function CheckoutFormInner({ total }: CheckoutFormInnerProps) {
   const stripe = useStripe();
   const elements = useElements();
   const checkout = useCartStore((state) => state.checkout);
+  const user = useAuthStore((state) => state.user);
+  const openAuthModal = useAuthStore((state) => state.openAuthModal);
 
-  const [cardholderName, setCardholderName] = useState('');
-  const [email, setEmail] = useState('');
+  const [cardholderName, setCardholderName] = useState(
+    user ? `${user.firstName} ${user.lastName}`.trim() : ''
+  );
+  const [email, setEmail] = useState(user?.email ?? '');
   const [cardComplete, setCardComplete] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      openAuthModal('login');
+      return;
+    }
+
     if (!stripe || !elements) {
       setErrorMessage('Stripe is still initializing. Please try again.');
       return;
@@ -168,13 +178,23 @@ function CheckoutFormInner({ total }: CheckoutFormInnerProps) {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={!stripe || processing || !cardComplete}
-        className="w-full rounded-full bg-stone-900 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
-      >
-        {processing ? 'Processing payment...' : `Pay ${formatCurrency(total)}`}
-      </button>
+      {!user ? (
+        <button
+          type="button"
+          onClick={() => openAuthModal('login')}
+          className="w-full rounded-full bg-stone-900 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+        >
+          Sign in to Checkout — {formatCurrency(total)}
+        </button>
+      ) : (
+        <button
+          type="submit"
+          disabled={!stripe || processing || !cardComplete}
+          className="w-full rounded-full bg-stone-900 py-3.5 text-sm font-semibold text-white transition hover:bg-stone-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+        >
+          {processing ? 'Processing payment...' : `Pay ${formatCurrency(total)}`}
+        </button>
+      )}
     </form>
   );
 }
