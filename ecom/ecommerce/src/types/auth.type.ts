@@ -1,14 +1,9 @@
-interface LoginRequest {
-    email: string,
-    password:string
+export interface LoginRequest {
+  email: string;
+  password: string;
 }
 
-interface LoginResponse {
-    status:string,
-    token:string
-}
-
-export {
-    LoginRequest,
-    LoginResponse
+export interface LoginResponse {
+  status: string;
+  token: string;
 }
